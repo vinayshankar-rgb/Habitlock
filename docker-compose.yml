@@ -1,0 +1,46 @@
+#In Docker Compose, a service represents an application or component that Docker should run.
+#For HabitLog, we need two services:
+#- db — PostgreSQL database.
+#- api — Node.js backend.
+#Think of services: as the main section where we tell Docker which containers our project needs.
+services:  
+#Under services:, add two spaces and type
+  db:
+    image: postgres:15
+    env_file:
+      - .env
+    volumes:
+      - habitlog_data:/var/lib/postgresql/data
+    #image: tells Docker which image to use for this service.
+    #postgres is the official PostgreSQL image.
+    #15 specifies PostgreSQL version 15.
+    environment:
+       POSTGRES_USER: postgres
+       POSTGRES_PASSWORD: habitlog123
+       POSTGRES_DB: habitlog
+
+#YAML uses indentation to show relationships:
+#services: starts at column 1.
+#db: has two spaces.
+#image: has four spaces because it belongs inside db.
+#Be careful: YAML indentation matters!
+  api:
+    build: .
+
+    ports:
+      - "5000:5000" 
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+    volumes:
+      - habitlog_data:/var/lib/postgresql/data
+#volumes: tells Docker to attach storage to the database container.
+#habitlog_data is the name of the Docker-managed volume.
+#/var/lib/postgresql/data is where PostgreSQL stores its database files inside the container.
+#Imagine you store 100 habit records in PostgreSQL. If you delete and recreate the database container, its internal files can disappear.
+#A named volume keeps the database data separately, so it can survive container recreation.
+
+volumes:
+  habitlog_data:
