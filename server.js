@@ -14,6 +14,17 @@ const pool = new pg.Pool({
 
 app.use(cors({ origin: process.env.CORS_ORIGIN }));
 app.use(express.json());
+app.get("/", (req, res) => {
+  res.json({
+    message: "Welcome to HabitLog API",
+    status: "Server is running",
+    endpoints: {
+      health: "/health",
+      getAllHabits: "GET /api/habits",
+      createHabit: "POST /api/habits"
+    }
+  });
+});
 
 // Retry until PostgreSQL is ready, then create the table
 async function initDB() {
